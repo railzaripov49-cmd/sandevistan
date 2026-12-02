@@ -11,13 +11,13 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(Entity.class)
 public abstract class EntityMovementMixin {
-    // Reduce displacement, not stored velocity: this avoids exponentially killing projectile speed.
-    @ModifyVariable(method = "move", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    // Reduce displacement for mobs and projectiles without repeatedly reducing stored velocity.
+    @ModifyVariable(method = "move", at = @At("HEAD"), argsOnly = true, ordinal = 1)
     private Vec3d sandevistan$slowDisplacement(Vec3d movement) {
         Entity entity = (Entity) (Object) this;
         if ((entity instanceof MobEntity || entity instanceof ProjectileEntity)
                 && SandevistanMod.isActiveNear(entity)) {
-            return movement.multiply(0.35);
+            return movement.multiply(0.15);
         }
         return movement;
     }
