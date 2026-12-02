@@ -4,6 +4,9 @@ import com.mojang.brigadier.Command;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import com.railzaripov.sandevistan.network.ToggleSandevistanPayload;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
@@ -32,10 +35,13 @@ public class SandevistanMod implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
             dispatcher.register(CommandManager.literal("sandevistan")
                 .executes(context -> toggle(context.getSource().getPlayer()))));
+        PayloadTypeRegistry.playC2S().register(ToggleSandevistanPayload.ID, ToggleSandevistanPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ToggleSandevistanPayload.ID, (payload, context) ->
+            context.server().execute(() -> toggle(context.player())));
         ServerTickEvents.END_SERVER_TICK.register(SandevistanMod::tickServer);
     }
 
-    private static int toggle(ServerPlayerEntity player) {
+    public static int toggle(ServerPlayerEntity player) {
         UUID id = player.getUuid();
         if (ACTIVE.remove(id) != null) {
             player.sendMessage(Text.literal("§b⚡ SANDEVISTAN §7ДЕАКТИВИРОВАН"), true);
