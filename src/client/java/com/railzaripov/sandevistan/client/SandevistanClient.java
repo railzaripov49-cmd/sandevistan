@@ -15,7 +15,7 @@ public class SandevistanClient implements ClientModInitializer {
     private static KeyBinding activateKey;
     private static double energy = 100.0;
     private static int activeTicks = 0;
-    private static final int MAX_ACTIVE_TICKS = 120;
+    private static final int MAX_ACTIVE_TICKS = 300;
     private static final double DRAIN_PER_TICK = 100.0 / MAX_ACTIVE_TICKS;
     private static final double REGEN_PER_TICK = 100.0 / 400.0;
 
@@ -32,11 +32,13 @@ public class SandevistanClient implements ClientModInitializer {
                 return;
             }
             while (activateKey.wasPressed()) {
-                if (activeTicks <= 0 && energy >= 15.0) {
-                    activeTicks = (int) Math.min(MAX_ACTIVE_TICKS, Math.floor(energy / DRAIN_PER_TICK));
-                    client.player.networkHandler.sendChatCommand("sandevistan");
-                } else if (activeTicks > 0) {
-                    client.player.sendMessage(Text.literal("§bСандевистан уже активен"), true);
+                // Server command toggles the authoritative state both ways.
+                client.player.networkHandler.sendChatCommand("sandevistan");
+                if (activeTicks > 0) {
+                    activeTicks = 0;
+                } else if (energy >= 15.0) {
+                    activeTicks = (int) Math.min(MAX_ACTIVE_TICKS,
+                        Math.floor(energy / DRAIN_PER_TICK));
                 }
             }
             if (activeTicks > 0) {
@@ -48,7 +50,8 @@ public class SandevistanClient implements ClientModInitializer {
             }
         });
 
-        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> renderHud(MinecraftClient.getInstance(), drawContext));
+        HudRenderCallback.EVENT.register((drawContext, tickCounter) ->
+            renderHud(MinecraftClient.getInstance(), drawContext));
     }
 
     private static void renderHud(MinecraftClient client, DrawContext context) {
@@ -69,8 +72,9 @@ public class SandevistanClient implements ClientModInitializer {
         context.fill(x - 8, y - 8, width - 8, height - 8, 0xB9001018);
         context.drawTextWithShadow(client.textRenderer, "SANDEVISTAN", x, y - 3, 0xFF55E9FF);
         context.fill(x, y + 12, x + 124, y + 20, 0xFF263640);
-        if (fill > 0) context.fill(x, y + 12, x + fill, y + 20, energy > 20 ? 0xFF35DDF5 : 0xFFFFB347);
-        String status = activeTicks > 0 ? "ACTIVE" : "CHARGING";
+        if (fill > 0) context.fill(x, y + 12, x + fill, y + 20,
+            energy > 20 ? 0xFF35DDF5 : 0xFFFFB347);
+        String status = activeTicks > 0 ? "ACTIVE · V: OFF" : "CHARGING · V: ON";
         context.drawTextWithShadow(client.textRenderer,
             String.format(java.util.Locale.ROOT, "%s  %d%%", status, Math.round(energy)),
             x, y + 23, 0xFFE6F9FF);
