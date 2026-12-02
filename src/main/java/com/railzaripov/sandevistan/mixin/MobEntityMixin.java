@@ -10,8 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MobEntity.class)
 public abstract class MobEntityMixin {
-    // Run mob AI on roughly 35% of game ticks. The entity's normal tick is NOT cancelled:
-    // gravity, movement, hurt timers and damage immunity continue to update every tick.
+    // 20% AI tick rate while Sandevistan is active: mobs still act, but much more slowly.
     @Unique private float sandevistan$aiAccumulator = 0.0f;
 
     @Inject(method = "mobTick", at = @At("HEAD"), cancellable = true)
@@ -21,7 +20,7 @@ public abstract class MobEntityMixin {
             sandevistan$aiAccumulator = 0.0f;
             return;
         }
-        sandevistan$aiAccumulator += 0.35f;
+        sandevistan$aiAccumulator += 0.20f;
         if (sandevistan$aiAccumulator < 1.0f) {
             ci.cancel();
         } else {
