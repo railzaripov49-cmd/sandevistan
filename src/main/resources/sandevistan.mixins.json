@@ -3,6 +3,11 @@
   "refmap": "sandevistan-refmap.json",
   "package": "com.railzaripov.sandevistan.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["MobEntityMixin"],
-  "injectors": {"defaultRequire": 1}
+  "mixins": [
+    "MobEntityMixin",
+    "EntityMovementMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
